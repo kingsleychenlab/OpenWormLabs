@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video · OpenWormLabs</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 22c4 0 4-12 8-12s4 12 8 12 4-8 6-8' fill='none' stroke='%232a78d6' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script type="module" src="/static/js/video.js"></script>
+</head>
+<body>
+  <header class="bar"><div class="bar-in">
+    <a class="brand" href="/">OpenWormLabs</a>
+    <nav><a href="/" class="on">Videos</a><a href="/results">Results</a></nav>
+  </div></header>
+
+  <main class="wide">
+    <div class="vhead">
+      <div>
+        <a class="back" href="/">← All videos</a>
+        <h1 id="title">Loading…</h1>
+        <p class="sub" id="sub"></p>
+        <div class="flags" id="flags"></div>
+      </div>
+      <div class="seg tabs" role="tablist">
+        <button data-tab="review" class="on" role="tab">Review</button>
+        <button data-tab="setup" role="tab">Setup</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="stage">
+        <div class="viewer" id="viewer"><canvas id="view"></canvas><p class="toast" id="toast" hidden></p></div>
+        <div class="transport">
+          <button class="icon" id="play" title="Play or pause (space)">▶</button>
+          <button class="icon" id="prev" title="Previous frame (←)">‹</button>
+          <button class="icon" id="next" title="Next frame (→)">›</button>
+          <input type="range" id="slider" min="0" value="0" aria-label="Frame">
+          <span class="frame-no" id="frame-no"></span>
+          <select id="speed" aria-label="Playback speed">
+            <option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option>
+            <option value="2">2×</option><option value="4">4×</option>
+          </select>
+          <button class="icon wide-btn" id="fit" title="Show the whole frame">Fit</button>
+        </div>
+        <p class="hint">Scroll to zoom, drag to move, double-click to zoom in. Click a worm to select it.</p>
+      </div>
+
+      <aside class="side">
+        <section id="review-panel">
+          <div class="legend">
+            <span><i class="lg-worm"></i>worm, dot = head</span><span><i class="lg-touch"></i>touching</span><span><i class="lg-other"></i>other object</span>
+          </div>
+          <div class="card" id="selection"></div>
+          <label class="check"><input type="checkbox" id="blind"> Hide the pipeline's head calls (blind labelling)</label>
+          <h3 class="sub">Your labels <span class="count" id="n-labels"></span></h3>
+          <p class="score" id="score"></p>
+          <ul class="labels" id="labels"></ul>
+          <p class="hint">Labels are saved in labels/review and never change results. They measure how often the
+            tracking is right.</p>
+        </section>
+
+        <section id="setup-panel" hidden>
+          <p class="status-line" id="setup-status"></p>
+          <div class="field"><span class="label">Assay</span>
+            <div class="seg" id="assay"><button data-v="CRAWL">Crawling</button><button data-v="SWIM">Swimming</button></div>
+            <p class="hint" id="assay-hint" hidden>The wells were found for the other assay. After saving, press Run on the Videos page to track this video again.</p>
+          </div>
+          <label class="field"><span class="label">Prep date</span><input type="date" id="prep"></label>
+          <div class="field"><span class="label">Wells</span><table class="wells" id="wells"></table>
+            <datalist id="strains"></datalist></div>
+          <div class="field"><span class="label">Scale <em>optional</em></span>
+            <p class="hint" id="scale-hint"></p>
+            <div class="row"><button class="btn ghost" id="draw-scale">Draw scale line</button>
+              <input type="number" id="scale-mm" min="0" step="any" placeholder="length" aria-label="Scale length in mm"><span>mm</span>
+              <button class="link" id="clear-scale">Clear</button></div>
+            <p class="hint" id="scale-out"></p>
+          </div>
+          <label class="check"><input type="checkbox" id="use-cmp"> Use this video in strain comparisons</label>
+          <label class="field"><span class="label">Note</span><textarea id="note" rows="2"></textarea></label>
+          <button class="btn" id="confirm">Confirm setup</button>
+          <p class="err" id="setup-err" role="alert"></p>
+          <div id="setup-done"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <footer class="foot">OpenWormLabs · made by Kingsley Chen</footer>
+</body>
+</html>

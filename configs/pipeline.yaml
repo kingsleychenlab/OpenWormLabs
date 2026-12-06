@@ -1,0 +1,106 @@
+# Pipeline parameters. Every parameter: {value, unit, reason}. Full-resolution pixels unless stated.
+roi:
+  n_sample_frames: {value: 25, unit: frames, reason: "evenly spaced over the clip for median and background; enough to remove moving worms"}
+  hough_downscale: {value: 8, unit: px per px, reason: "wells are ~600-1600 px across; 8x keeps the Hough accumulator < 100 MB"}
+  hough_radius_min_px: {value: 200, unit: px, reason: "smallest well interior seen is ~270 px radius (4-well views)"}
+  hough_radius_max_px: {value: 900, unit: px, reason: "largest interior is ~560 px (zoomed single well); outer walls up to ~800"}
+  hough_min_accumulator: {value: 0.55, unit: fraction of circle perimeter, reason: "real wells 0.63-0.93 vs noise <= 0.43 on 4 inspected layouts"}
+  edge_fraction: {value: 0.6, unit: fraction of interior grey level, reason: "first drop below 60% of the interior median along a ray = dark meniscus/wall ring"}
+  n_rays: {value: 360, unit: rays, reason: "one per degree for the circle refit"}
+  min_ray_coverage: {value: 0.4, unit: fraction of rays, reason: "RANSAC inliers within 3 px; visually correct fits in QC images had 0.44-1.0 (gradients, worms, bridges block rays); fits must also stay within 0.25 r of the Hough centre"}
+  max_fit_sd_px: {value: 2.0, unit: px, reason: "SD of RANSAC inliers (|residual| < 3 px; uniform would be 1.7) - a clean edge is ~0.5-1.2 px"}
+  interior_margin_px: {value: 8, unit: px, reason: "excludes the dark meniscus ring that the closing background cannot model"}
+  edge_margin_px: {value: 4, unit: px, reason: "a well must lie this far inside the frame to count as fully visible"}
+  well_pitch_mm: {value: 9.0, unit: mm, reason: "ANSI/SLAS 4-2004 96-well centre-to-centre pitch (experimenter directive 2026-11-10)"}
+  pitch_neighbour_tolerance: {value: 0.15, unit: fraction, reason: "centre distances within 15% of the smallest one are orthogonal neighbours"}
+  crawl_plate_fraction: {value: 0.5, unit: fraction of 95th-percentile background, reason: "darker than half the plate brightness = rim/outside plate"}
+  crawl_border_px: {value: 12, unit: px, reason: "frame-edge band excluded on open plates"}
+background:
+  closing_size_px: {value: 25, unit: px, reason: "square element > 2.5x the widest worm (~8-10 px) so per-frame closing removes worms, paused or not"}
+  temporal_percentile: {value: 90, unit: percentile, reason: "across sampled closings; removes moving clumps that survive the closing, below max to limit noise bias"}
+detect:
+  n_threshold_frames: {value: 9, unit: frames, reason: "evenly spaced frames for the robust contrast-noise estimate"}
+  low_floor: {value: 0.08, unit: fraction of background, reason: "weak-pixel floor; below this faint agar tracks and meniscus shading join worms"}
+  low_k_sd: {value: 4.0, unit: robust SD, reason: "weak pixels must exceed 4 SD of the contrast noise"}
+  high_floor: {value: 0.2, unit: fraction of background, reason: "a component needs one pixel this dark; real worms reach 0.3-0.65"}
+  high_k_sd: {value: 8.0, unit: robust SD, reason: "seed pixels at 8 SD of the contrast noise"}
+  min_area_px: {value: 30, unit: px, reason: "smallest larva ~30 px x 2 px = 60 px; 30 keeps fragments for QC while dropping specks"}
+  crop_pad_px: {value: 2, unit: px, reason: "context around each component crop for subpixel skeleton/width work"}
+track:
+  gate_sqrt_area: {value: 2.0, unit: x sqrt(area px), reason: "match gate ~0.6 body length for a 12:1 worm (L ~ sqrt(12 area)); worms move < 0.1 L per frame crawling, centroids oscillate < 0.3 L thrashing"}
+  max_speed_sqrt_area: {value: 0.6, unit: x sqrt(area px) per frame, reason: "caps the constant-velocity prediction at ~0.17 L/frame"}
+  max_gap_frames: {value: 3, unit: frames, reason: "a missed detection for up to 3 frames keeps the ID (0.1-0.4 s)"}
+  merge_sum_frac: {value: 0.7, unit: fraction of summed member areas, reason: "two touching worms keep most of both areas (overlap hides some); a worm + debris speck does not qualify"}
+  merge_min_frames: {value: 3, unit: frames, reason: "a merge partner must be an established track; 1-2 frame tracks are fragments of a worm (seen in QC as fragment-merge-split cycles)"}
+  merge_min_area_frac: {value: 0.25, unit: fraction of merged area, reason: "a partner holding < 25% of the merged blob is a fragment or speck, not a second worm"}
+  area_gate_up: {value: 1.6, unit: x track area, reason: "matching gate: single-worm area rises above 1.56x its recent median in < 0.5% of frames; larger jumps = another worm joined (all synthetic swaps)"}
+  area_gate_down: {value: 2.5, unit: divisor of track area, reason: "matching gate: a worm may shrink to 40% (temporary fragmentation keeps the larger piece; 0.5th pct ratio ~0.5)"}
+  split_blob_factor: {value: 1.3, unit: x largest member area, reason: "after a blob splits, a piece >= 1.3x its largest member (and >= 0.7x the two smallest together) still holds >= 2 worms"}
+  contact_ratio: {value: 1.45, unit: x track median area, reason: "sustained area >= 1.45x the track's median = another worm/large object joined without a detected merge (synthetic swaps)"}
+  contact_min_frames: {value: 2, unit: frames, reason: "an excursion must persist >= 2 frames to count as contact (single-frame segmentation noise is ignored)"}
+  static_min_s: {value: 20.0, unit: s, reason: "only tracks this long are tested for being static"}
+  static_disp_sqrt_area: {value: 0.3, unit: x sqrt(area px), reason: "95% of positions within ~0.09 L of the median position over >= 20 s = never moves"}
+skeleton:
+  min_track_s: {value: 1.0, unit: s, reason: "shorter tracks are fragments or noise; not skeletonized"}
+  static_every_n: {value: 10, unit: frames, reason: "static objects are skeletonized on every 10th frame only (shape summary)"}
+  fill_hole_px: {value: 4, unit: px, reason: "pin-holes from noise are filled; larger holes = coil/self-contact (flag)"}
+  min_path_px: {value: 6, unit: px, reason: "skeleton paths shorter than this cannot carry 49 meaningful points"}
+  smooth_sigma_px: {value: 1.5, unit: px, reason: "removes 8-neighbour staircase from the pixel path; << body wavelength (>= 20 px)"}
+  normal_half_px: {value: 8.0, unit: px, reason: "half-length of normal profiles for width; > half the widest worm (~5 px) plus blur"}
+  branch_frac: {value: 0.15, unit: fraction of length, reason: "side branches longer than 15% of the body = crossing/overlap/irregular"}
+  short_frac: {value: 0.75, unit: fraction of track median length, reason: "shorter = coiled, omega or foreshortened (Yemini 2013 treat such frames separately)"}
+classify:
+  min_track_s: {value: 2.0, unit: s, reason: "tracks shorter than 2 s are fragments; too short for any behavioural measure"}
+  min_length_px: {value: 18.0, unit: px, reason: "smallest worms seen are ~29-33 px; 18 px leaves margin for foreshortening"}
+  min_elongation: {value: 4.0, unit: length/width, reason: "worms are >= ~8:1 (L1 ~250x15 um); eggs ~2:1, specks ~1-2:1"}
+  static_frac_max: {value: 0.5, unit: fraction, reason: "median static fraction >= 0.5 = the object sits where the temporal-median image is dark for most of the clip"}
+  min_rel_contrast: {value: 0.6, unit: fraction of moving-worm contrast, reason: "static worm-shaped objects much fainter than this video's moving worms are fibres/tracks (seen in QC images)"}
+headtail:
+  max_gap_frames: {value: 1, unit: frames, reason: "orientation is carried only between consecutive good frames; any flagged/missing frame starts a new run"}
+  min_margin: {value: 0.08, unit: fraction of body length, reason: "mean point distance difference between same/flipped order below 8% L is ambiguous (near-symmetric shapes, big jumps)"}
+  max_link_gap_frames: {value: 8, unit: frames, reason: "across breaks up to 8 frames the alignment margin still informs P(same orientation)"}
+  link_p_max: {value: 0.9, unit: probability, reason: "even a clear alignment across a break is trusted at most 90% (coils/omegas can swap ends)"}
+  disable_taper_swim: {value: true, unit: flag, reason: "real SWIM videos: taper agrees with wave+travel+swing on only 34-74% of runs for 5-11 px wide worms (vs 0.83-0.95 crawling) and disagreeing runs looked wrong by eye; equivalent width mixes width with darkness (pale pharynx, faint tail tip)"}
+  link_margin_scale: {value: 0.2, unit: fraction of body length, reason: "margin at which the link probability is ~76% of the way to link_p_max"}
+  carry_gap_frames: {value: 8, unit: frames, reason: "endpoint continuity: runs whose frame gap is <= 8 (<= 7 flagged/missing frames between them) with a clear alignment margin share one orientation; real data: taper keeps its sign across such breaks in 0.93 (CRAWL) / 0.89 (SWIM) of all clear links and 0.96-1.00 when both sides last >= 1 s (taper is noisier on shorter stretches; htdiag)"}
+  motion_cues: {value: [wave, travel, swing], unit: cue names, reason: "cues that follow the direction of motion and so are used only for segments >= the model's motion window: wave and travel by definition; swing ASSUMED motion-coupled because on real worms it keeps its sign across reversals in only 68-69% of clear continuity links (vs 84-94% without reversal; taper 90-97%) and is inverted for crawlers < 5 px wide"}
+  carry_margin: {value: 0.2, unit: fraction of body length, reason: "minimum alignment margin across a break for carrying the orientation; below 0.2 taper consistency across breaks drops (SWIM gap 5-8, margin 0.1-0.2: 0.82)"}
+features:
+  min_track_s: {value: 10.0, unit: s, reason: "per-track features need >= 10 s (>= 3 crawl body-wave cycles at 0.3 Hz)"}
+  min_head_conf: {value: 0.8, unit: probability, reason: "signed speed/states use frames whose head/tail posterior >= 0.8 only"}
+  velocity_half_window_s: {value: 0.25, unit: s, reason: "Yemini 2013: velocity over a 1/2 s window (start/end frames 1/4 s either side)"}
+  move_bl_s: {value: 0.05, unit: BL/s, reason: "Yemini 2013: forward/backward when |midbody speed| >= 5% of length per second"}
+  pause_bl_s: {value: 0.025, unit: BL/s, reason: "Yemini 2013: paused when |midbody speed| <= 2.5% of length per second"}
+  min_state_s: {value: 0.5, unit: s, reason: "Yemini 2013: motion states last more than 1/2 s"}
+  max_interrupt_s: {value: 0.25, unit: s, reason: "Yemini 2013: interruptions of at most 1/4 s are bridged"}
+  min_travel_bl: {value: 0.05, unit: BL, reason: "Yemini 2013: forward/backward periods travel >= 5% of length"}
+  min_state_known_s: {value: 5.0, unit: s, reason: "state fractions, reversal and transition features need >= 5 s of frames with a known state; else NaN (never 0)"}
+  min_coil_s: {value: 0.5, unit: s, reason: "[OURS] transient coils (no usable skeleton) >= 1/2 s count as omega turns"}
+  max_coil_s: {value: 5.0, unit: s, reason: "[OURS] longer coiled episodes are a coiled posture (or a ring-shaped object), not a turn; omega turns last ~1-3 s"}
+  omega_e2e_bl: {value: 0.5, unit: BL, reason: "[OURS] head-tail distance < half the body length = deep omega-like bend; sinusoidal crawling keeps ~0.8-0.95 L"}
+  upsilon_e2e_bl: {value: 0.65, unit: BL, reason: "[OURS] shallower deep bend (upsilon-like) between 0.5 and 0.65 L"}
+  min_cross_run_s: {value: 1.0, unit: s, reason: "[OURS] bend reversals are counted only in skeleton runs >= 1 s (~1.5 swim cycles)"}
+  activity_lag_s: {value: 0.1, unit: s, reason: "[OURS] posture-change lag; ~1/6 of a 1.5 Hz swim cycle, removes the fps dependence of per-frame jitter"}
+  fmin_hz: {value: 0.0333, unit: Hz, reason: "Yemini 2013 lower bound for crawling frequency (1/30 Hz)"}
+  crawl_fmax_hz: {value: 1.0, unit: Hz, reason: "Yemini 2013 upper bound for crawling frequency"}
+  swim_fmax_hz: {value: 5.0, unit: Hz, reason: "[OURS] swimming bends up to ~2 Hz (cycles); 5 Hz leaves margin below the 7-15 Hz Nyquist"}
+  min_freq_segment_s: {value: 4.0, unit: s, reason: "[OURS] FFT segments shorter than 4 s cannot resolve 1/4 Hz"}
+  bend_hysteresis_deg: {value: 10.0, unit: deg, reason: "[OURS] a bend reversal counts only from > +10 deg to < -10 deg (noise ~2-4 deg)"}
+  path_window_s: {value: 10.0, unit: s, reason: "[OURS] tortuosity/smoothness window (several body-wave cycles)"}
+  swim_pause_rad_s: {value: 3.0, unit: rad/s, reason: "[OURS] above the noise floor measured on immobile objects (1-frame lag: median 1.5, 95th pct 2.8 rad/s); thrashing worms median ~5.5"}
+quality:
+  flicker_jump: {value: 0.04, unit: fraction of brightness, reason: "half the detection floor (contrast 0.08): a jump this size between frames moves worm contrast by half the threshold if the gain correction misses it"}
+  flicker_max_frac: {value: 0.01, unit: fraction of frames, reason: "flag when more than 1 frame in 100 has such a jump"}
+  blur_max_width_frac: {value: 0.25, unit: fraction of worm width, reason: "edge blur above a quarter of the worm width makes the outline and width blur-dominated; the estimate reads ~0.25 px high on synthetic worms (quality.edge_blur_px)"}
+  crowding_max_frac: {value: 0.2, unit: fraction of worm sightings, reason: "touching worms are not measured; above 1 in 5 sightings the measured worms may over-represent solitary behaviour"}
+  dropout_max_frac: {value: 0.05, unit: fraction of frames, reason: "more than 1 frame in 20 with under half the usual worm count suggests an occluder, focus or lighting loss"}
+analysis:
+  swim_large_min_mm: {value: 0.45, unit: mm, reason: "SWIM lengths are bimodal (larvae 0.1-0.45 mm, L4/adults 0.5-1.3 mm; minimum near 0.45); primary analysis = large worms (larvae decided some per-video values)"}
+  swim_max_mm: {value: 1.5, unit: mm, reason: "longer than an adult hermaphrodite (~1-1.3 mm): likely a two-worm detection; excluded"}
+  crawl_large_min_px: {value: 45, unit: px, reason: "CRAWL main mode 50-100 px with a larval tail below ~45 px; px because CRAWL has no scale (one magnification assumed)"}
+  n_permutations: {value: 200, unit: permutations, reason: "group-label permutations for the classifier null (p resolution 1/201)"}
+  reference_strain: {value: N2, unit: strain name, reason: "listed first in every comparison, so effects read as other strain minus this one; N2 is the C. elegans wild type"}
+  seed: {value: 0, unit: seed, reason: "fixed seed: same input, same output"}
+  perm_exact_max: {value: 100000, unit: relabelings, reason: "the permutation test is exact up to this many group relabelings (under 1 s per feature); the count grows combinatorially (20 vs 20 groups: 1.4e11)"}
+  perm_random: {value: 20000, unit: relabelings, reason: "random relabelings used above perm_exact_max (fixed seed); smallest reportable p = 1/20001"}
+  eigen_max_frames: {value: 20000, unit: frames, reason: "random subsample of good oriented frames for the eigenworm PCA (memory/time)"}

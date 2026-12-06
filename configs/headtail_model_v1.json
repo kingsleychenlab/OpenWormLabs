@@ -1,0 +1,36 @@
+{
+ "CRAWL": {
+  "weights": [
+   0.43137,
+   0.49613,
+   1.4995,
+   0.35042
+  ],
+  "features": [
+   "swing*sqrt(s)",
+   "wave*sqrt(s)",
+   "travel*sqrt(s)",
+   "taper*sqrt(s)"
+  ],
+  "shape_weight": 2.0,
+  "n_train_runs": 227,
+  "note": "fitted on ALL synthetic TRAIN runs incl. adversarial buckets, seeds 1000+ (348 clips), non-negative weights, L2=1, frame-weighted; strategy chosen on VALIDATION"
+ },
+ "SWIM": {
+  "weights": [
+   0.0,
+   0.98569,
+   3.28954,
+   0.44937
+  ],
+  "features": [
+   "swing*sqrt(s)",
+   "wave*sqrt(s)",
+   "travel*sqrt(s)",
+   "taper*sqrt(s)"
+  ],
+  "shape_weight": 2.0,
+  "n_train_runs": 498,
+  "note": "fitted on ALL synthetic TRAIN runs incl. adversarial buckets, seeds 1000+ (348 clips), non-negative weights, L2=1, frame-weighted; strategy chosen on VALIDATION"
+ }
+}

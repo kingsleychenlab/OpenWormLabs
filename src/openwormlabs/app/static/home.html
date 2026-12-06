@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenWormLabs</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 22c4 0 4-12 8-12s4 12 8 12 4-8 6-8' fill='none' stroke='%232a78d6' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script type="module" src="/static/js/home.js"></script>
+</head>
+<body>
+  <header class="bar"><div class="bar-in">
+    <a class="brand" href="/">OpenWormLabs</a>
+    <nav><a href="/" class="on">Videos</a><a href="/results">Results</a></nav>
+  </div></header>
+
+  <main class="page">
+    <header class="hero">
+      <h1>OpenWormLabs</h1>
+      <p class="lede">Track worms in your videos, check the tracking by eye, and compare strains.</p>
+      <p class="byline">Made by Kingsley Chen</p>
+    </header>
+
+    <ol class="steps">
+      <li><b>Set up</b> your videos: the assay, the prep date and the strain. Select several to set them up together. Then press <b>Run</b>.</li>
+      <li><b>Review</b> the tracking. Fix mistakes in one click. Every fix is saved as a hand label.</li>
+      <li><b>Compare</b> strains on the Results page.</li>
+    </ol>
+
+    <section class="flat folder" id="folder" hidden>
+      <h2>Your videos</h2>
+      <p class="explain">Choose the folder that holds your videos. Subfolders are searched too. AVI, MP4, MOV and MKV files
+        are found. Videos are only read, never changed.</p>
+      <div class="folder-pick" id="folder-pick-row" hidden><button class="btn" type="button" id="folder-pick">Choose folder…</button>
+        <span class="hint">or paste its full path below</span></div>
+      <form class="folder-form" id="folder-form">
+        <input type="text" id="folder-path" placeholder="/Users/you/worm-videos" spellcheck="false" autocomplete="off" aria-label="Video folder">
+        <button class="btn" type="submit">Open folder</button>
+        <button class="btn ghost" type="button" id="folder-cancel" hidden>Cancel</button>
+      </form>
+      <p class="hint">On a Mac, to copy a folder's full path: right-click it in Finder, hold Option, and choose Copy as Pathname.</p>
+      <p class="err" id="folder-err"></p>
+    </section>
+
+    <section class="flat" id="list" hidden>
+      <div class="list-head"><h2>Videos</h2><p class="count" id="count"></p></div>
+      <p class="hint where">From <span id="folder-now"></span> · <button class="link" id="folder-change">Change folder</button></p>
+      <div class="runbar" id="runbar">
+        <div class="run-text"><p id="run-line"></p><p class="hint" id="run-sub"></p></div>
+        <div class="run-meter" id="run-meter" hidden><i id="run-fill"></i></div>
+        <button class="btn" id="run-btn">Run</button>
+        <button class="btn ghost" id="stop-btn" hidden>Stop</button>
+      </div>
+      <details class="run-log" id="run-log" hidden><summary>Run log</summary><pre id="run-log-text"></pre></details>
+      <div class="list-tools" id="list-tools">
+        <input type="search" id="filter" placeholder="Filter by name, folder or strain" spellcheck="false" autocomplete="off" aria-label="Filter videos">
+        <span class="count" id="picked-count"></span>
+        <button class="btn" id="bulk-open" disabled>Set up selected</button>
+      </div>
+      <form class="bulk" id="bulk" hidden>
+        <h3 id="bulk-title"></h3>
+        <div class="bulk-fields">
+          <label class="field"><span class="label">Assay</span>
+            <select id="bulk-assay"><option value="">Keep as is</option><option value="CRAWL">Crawling</option><option value="SWIM">Swimming</option></select></label>
+          <label class="field"><span class="label">Prep date</span><input type="date" id="bulk-prep"></label>
+          <label class="field"><span class="label">Strain</span><input type="text" id="bulk-strain" list="strains" spellcheck="false" autocomplete="off"></label>
+          <label class="field"><span class="label">Use in comparisons</span>
+            <select id="bulk-cmp"><option value="">Keep as is</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+        </div>
+        <datalist id="strains"></datalist>
+        <p class="hint">Empty fields keep what each video has. The strain is given to every well. To give wells different
+          strains, or to draw a scale, open the video's own Setup.</p>
+        <div class="row"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" id="bulk-cancel">Cancel</button></div>
+        <p class="err" id="bulk-err" role="alert"></p>
+      </form>
+      <p class="ok-text" id="bulk-done" hidden></p>
+      <div class="table-scroll plain"><table class="clean videos" id="videos"></table></div>
+      <p class="explain" id="empty" hidden>No videos found in this folder.</p>
+    </section>
+  </main>
+  <footer class="foot">OpenWormLabs · made by Kingsley Chen</footer>
+</body>
+</html>

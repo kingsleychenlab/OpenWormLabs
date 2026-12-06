@@ -1,0 +1,18 @@
+# Folders. Relative paths are relative to this repository. Each can also be set with an environment variable,
+# e.g. OPENWORMLABS_VIDEO_ROOT=/data/my-videos (see config.data_path).
+video_root:
+  value: null
+  unit: path
+  reason: The folder holding your videos (subfolders are searched too). Left empty, the app asks for it on first start and remembers it in labels/settings.json. Videos are only read, never changed.
+video_extensions:
+  value: [".avi", ".mp4", ".mov", ".mkv"]
+  unit: file extension (case-insensitive)
+  reason: Common containers for microscope recordings; all are decoded with FFmpeg (PyAV).
+outputs_root:
+  value: outputs
+  unit: path
+  reason: Everything the pipeline writes; safe to delete and re-run.
+labels_root:
+  value: labels
+  unit: path
+  reason: What you enter in the app (the video folder, the setup of each video and your review labels), kept apart from generated outputs.

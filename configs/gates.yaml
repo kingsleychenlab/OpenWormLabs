@@ -1,0 +1,31 @@
+# Accuracy targets for the synthetic benchmarks (python -m openwormlabs.bench), set before the TEST runs.
+# The Results page marks each measured value against them.
+# Suffix _min: measured value must be >= threshold. Suffix _max: must be <= threshold.
+detection_recall_isolated_min:
+  value: 0.99
+  unit: fraction of ground-truth isolated worm-frames detected
+  reason: An isolated, in-field worm should essentially never be missed.
+detection_precision_min:
+  value: 0.99
+  unit: fraction of detections matching a ground-truth worm
+  reason: Stops recall being met by over-detecting debris, eggs or plate texture.
+id_switches_per_30_worm_minutes_max:
+  value: 1
+  unit: identity switches per 30 worm-minutes of ground-truth track
+  reason: Per-worm aggregation needs long, uncontaminated identities.
+skeleton_median_error_bl_max:
+  value: 0.03
+  unit: fraction of body length (median over frames of mean point distance, 49 points)
+  reason: Curvature features need the midline within a few percent of body length.
+headtail_accuracy_per_bucket_min:
+  value: 0.99
+  unit: fraction of labeled frames with correct head end, in every condition bucket
+  reason: A flipped worm inverts forward/reverse and corrupts every directional feature.
+headtail_ece_max:
+  value: 0.05
+  unit: expected calibration error (10 equal-width confidence bins)
+  reason: Makes "90% confident is right ~90% of the time" testable.
+synthetic_feature_rel_error_max:
+  value: 0.02
+  unit: relative error versus exact synthetic ground truth
+  reason: Features must be exact on data whose answer is known.

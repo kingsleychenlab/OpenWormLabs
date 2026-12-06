@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Results · OpenWormLabs</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 22c4 0 4-12 8-12s4 12 8 12 4-8 6-8' fill='none' stroke='%232a78d6' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/vendor/plotly.min.js"></script>
+  <script type="module" src="/static/js/page.js"></script>
+</head>
+<body>
+  <header class="bar"><div class="bar-in">
+    <a class="brand" href="/">OpenWormLabs</a>
+    <nav><a href="/">Videos</a><a href="/results" class="on">Results</a></nav>
+  </div></header>
+  <main class="page">
+    <header class="hero">
+      <p class="prelim">Preliminary. Not yet validated against hand labels.</p>
+      <h1>Worm locomotion</h1>
+      <p class="lede" id="lede">Loading results…</p>
+    </header>
+
+    <section id="dataset">
+      <p class="eyebrow">01</p>
+      <h2>Dataset</h2>
+      <p class="takeaway" id="dataset-takeaway"></p>
+      <div class="figure" id="dataset-table"></div>
+      <p class="explain" id="dataset-text"></p>
+    </section>
+
+    <section id="swimming">
+      <p class="eyebrow">02</p>
+      <h2>Swimming</h2>
+      <p class="takeaway" id="swim-takeaway"></p>
+      <div class="key" id="swim-key"></div>
+      <div class="panels two" id="swim-panels"></div>
+      <p class="explain" id="swim-text"></p>
+    </section>
+
+    <section id="crawling">
+      <p class="eyebrow">03</p>
+      <h2>Crawling</h2>
+      <p class="takeaway" id="crawl-takeaway"></p>
+      <div class="key" id="crawl-key"></div>
+      <div class="panels two" id="crawl-panels"></div>
+      <div class="panel budget">
+        <h3>Time spent in each state</h3>
+        <p class="unit">average of the groups, share of time</p>
+        <div class="key states" id="state-key"></div>
+        <div class="chart" id="crawl-states"></div>
+      </div>
+      <p class="explain" id="crawl-text"></p>
+    </section>
+
+    <section id="transitions">
+      <p class="eyebrow">04</p>
+      <h2>Behavior transitions</h2>
+      <p class="takeaway" id="trans-takeaway"></p>
+      <p class="caption" id="trans-caption"></p>
+      <div class="chart" id="trans-chart"></div>
+      <p class="explain" id="trans-text"></p>
+    </section>
+
+    <section id="posture">
+      <p class="eyebrow">05</p>
+      <h2>Posture</h2>
+      <p class="takeaway" id="posture-takeaway"></p>
+      <div class="modes" id="modes"></div>
+      <p class="explain" id="posture-text"></p>
+    </section>
+
+    <section id="accuracy">
+      <p class="eyebrow">06</p>
+      <h2>Accuracy</h2>
+      <h3 class="sub">Synthetic benchmark</h3>
+      <p class="takeaway" id="bench-takeaway"></p>
+      <div class="figure" id="bench-table"></div>
+      <p class="explain" id="bench-text"></p>
+      <h3 class="sub later">Tracking confidence per video</h3>
+      <p class="takeaway" id="video-takeaway"></p>
+      <div class="panels two top" id="video-panels"></div>
+      <p class="explain" id="video-text"></p>
+    </section>
+
+    <section id="data">
+      <p class="eyebrow">07</p>
+      <h2>All data</h2>
+      <p class="takeaway" id="table-takeaway"></p>
+      <div class="table-tools" id="table-tools"></div>
+      <div class="table-scroll" id="table-scroll"><table class="data" id="worm-table"></table></div>
+      <p class="explain" id="table-text"></p>
+    </section>
+  </main>
+  <footer class="foot">OpenWormLabs · made by Kingsley Chen</footer>
+</body>
+</html>

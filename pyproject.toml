@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openwormlabs"
+version = "0.2.0"
+description = "Worm tracking you can check: track C. elegans in videos, review the tracking by eye, compare strains."
+readme = "README.md"
+authors = [{ name = "Kingsley Chen" }]
+requires-python = ">=3.11,<3.12"
+# Exact, tested versions are pinned in requirements.txt. Do NOT add opencv (its bundled libav clashes with PyAV's).
+dependencies = ["av", "numpy", "scipy", "h5py", "pandas", "pyyaml", "scikit-image", "scikit-learn", "matplotlib",
+                "pillow", "fastapi", "uvicorn"]
+
+[project.optional-dependencies]
+test = ["pytest", "httpx", "playwright"]
+
+[project.scripts]
+openwormlabs = "openwormlabs.__main__:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

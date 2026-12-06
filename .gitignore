@@ -1,0 +1,27 @@
+# Environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+
+# Everything the pipeline generates
+outputs/
+
+# Hand-entered data (video setup, review labels). Kept locally, never part of the software.
+labels/*
+!labels/README.md
+
+# Lab notes and lab-only tools (not part of OpenWormLabs)
+lab/
+DATA.md
+NOTES.md
+PLAN.md
+STATE.md
+
+# OS
+.DS_Store
+
+# Mac app build (packaging/macos/build.sh)
+dist/

@@ -1,0 +1,48 @@
+{
+ "CRAWL": {
+  "weights": [
+   2.67083,
+   0.00867,
+   1.53965,
+   0.54498
+  ],
+  "features": [
+   "swing*sqrt(s)",
+   "wave*sqrt(s)",
+   "travel*sqrt(s)",
+   "taper*sqrt(s)"
+  ],
+  "shape_weight": 2.0,
+  "motion_min_s": 10.0,
+  "motion_cues": [
+   "wave",
+   "travel",
+   "swing"
+  ],
+  "n_train_runs": 567,
+  "note": "fitted on ALL synthetic TRAIN segments incl. adversarial and long-reversal buckets, real break structure, seeds 1000+ (464 clips), non-negative weights, L2=1, frame-weighted; motion cues wave/travel/swing only for segments >= 10 s; strategy and window chosen on VALIDATION"
+ },
+ "SWIM": {
+  "weights": [
+   3.27799,
+   0.90372,
+   1.71742,
+   0.98966
+  ],
+  "features": [
+   "swing*sqrt(s)",
+   "wave*sqrt(s)",
+   "travel*sqrt(s)",
+   "taper*sqrt(s)"
+  ],
+  "shape_weight": 2.0,
+  "motion_min_s": 10.0,
+  "motion_cues": [
+   "wave",
+   "travel",
+   "swing"
+  ],
+  "n_train_runs": 600,
+  "note": "fitted on ALL synthetic TRAIN segments incl. adversarial and long-reversal buckets, real break structure, seeds 1000+ (464 clips), non-negative weights, L2=1, frame-weighted; motion cues wave/travel/swing only for segments >= 10 s; strategy and window chosen on VALIDATION"
+ }
+}
